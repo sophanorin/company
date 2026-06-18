@@ -134,17 +134,6 @@ agents:
       workingDir: "/opt/qtf/risk/monitor/"
 company:
   attachmentMaxBytes: 10485760
-routines:
-  signal-adapter-daily-run:
-    concurrencyPolicy: "skip_if_active"
-    priority: "high"
-    status: "paused"
-    triggers:
-      -
-        kind: "schedule"
-        cronExpression: "0 6 * * *"
-        label: "Daily 06:00 UTC — TradingAgents run -> write_signal (Head of Eng owns; ships PAUSED until M2)"
-        timezone: "UTC"
 sidebar:
   agents:
     - "ceo"

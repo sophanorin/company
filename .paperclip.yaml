@@ -1,0 +1,269 @@
+schema: "paperclip/v1"
+agents:
+  ceo:
+    role: "ceo"
+    adapter:
+      config:
+        dangerouslySkipPermissions: true
+        model: "claude-opus-4-7"
+        timeoutSec: 1200
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        enabled: true
+        intervalSec: 300
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateAgents: true
+    budgetMonthlyCents: 8000
+  devops-bot:
+    role: "devops"
+    capabilities: "Executes approved fleet config changes. Restarts crashed traders. Applies Board-signed Risk Monitor rule updates. Runs smoke tests after every deploy."
+    adapter:
+      config:
+        model: "claude-haiku-4-5-20251001"
+        timeoutSec: 1800
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        intervalSec: 0
+        maxConcurrentRuns: 2
+    budgetMonthlyCents: 6000
+    metadata:
+      kpiGoal: "G3"
+      workingDir: "/opt/qtf/eng/devops/"
+  head-of-engineering:
+    role: "cto"
+    capabilities: "Owns G3 (platform reliability). Manages DevOps Bot. Reviews fleet config changes before merge. Coordinates incident response."
+    adapter:
+      config:
+        model: "claude-sonnet-4-6"
+        timeoutSec: 1200
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        enabled: true
+        intervalSec: 900
+        maxConcurrentRuns: 4
+    permissions:
+      canCreateAgents: true
+    budgetMonthlyCents: 8000
+    metadata:
+      kpiGoal: "G3"
+      workingDir: "/opt/qtf/eng/head/"
+  head-of-research:
+    role: "researcher"
+    capabilities: "Owns G1 (research velocity). Specs hypotheses, evaluates walk-forward backtests, decides promote-vs-graveyard, gates promotion to Risk. Manages Quant Researcher."
+    adapter:
+      config:
+        dangerouslySkipPermissions: true
+        model: "claude-opus-4-7"
+        timeoutSec: 900
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        enabled: true
+        maxConcurrentRuns: 2
+    permissions:
+      canCreateAgents: true
+    budgetMonthlyCents: 8000
+    metadata:
+      kpiGoal: "G1"
+      workingDir: "/opt/qtf/research/head/"
+  head-of-risk:
+    role: "security"
+    capabilities: "Owns G2 (risk containment). Manages Risk Monitor. Authors kill-switch rules. Runs weekly correlation analysis. Authors P1 post-mortems."
+    adapter:
+      config:
+        model: "claude-sonnet-4-6"
+        timeoutSec: 900
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        enabled: true
+        intervalSec: 1800
+        maxConcurrentRuns: 2
+    permissions:
+      canCreateAgents: true
+    budgetMonthlyCents: 6000
+    metadata:
+      kpiGoal: "G2"
+      workingDir: "/opt/qtf/risk/head/"
+  quant-researcher:
+    role: "researcher"
+    capabilities: "Executes walk-forward backtests and hyperopts under specs from Head of Research. Refreshes market-regime classifier. Produces clean reports."
+    adapter:
+      config:
+        model: "claude-opus-4-6"
+        timeoutSec: 600
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        cooldownSec: 30
+        intervalSec: 0
+        maxConcurrentRuns: 2
+    budgetMonthlyCents: 6000
+    metadata:
+      kpiGoal: "G1"
+      workingDir: "/opt/qtf/research/quant/"
+  risk-monitor:
+    role: "general"
+    capabilities: "Deterministic HTTP rules engine. Watches per-trader drawdown and cross-trader correlation. Flatten + halt on rule breach. Emits P1 tickets on every kill event. No LLM."
+    adapter:
+      config:
+        healthUrl: "http://127.0.0.1:9101/health"
+        method: "POST"
+        timeoutMs: 120000
+        timeoutSec: 120
+        url: "http://127.0.0.1:9101/wake"
+        wakeUrl: "http://127.0.0.1:9101/wake"
+      type: "http"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 60
+    budgetMonthlyCents: 2000
+    metadata:
+      kpiGoal: "G2"
+      note: "No LLM. Costs are compute + log retention. Service must be installed by DevOps Bot before this agent can act."
+      workingDir: "/opt/qtf/risk/monitor/"
+company:
+  attachmentMaxBytes: 10485760
+routines:
+  agent-error-state-watchdog:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/5 * * * *"
+        label: "Every 5 minutes"
+        timezone: "UTC"
+  error-state-auto-retry-heartbeat:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/5 * * * *"
+        label: "Every 5 minutes — error-state retry check"
+        timezone: "UTC"
+  fleet-health-watchdog:
+    priority: "high"
+    status: "paused"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/30 * * * *"
+        label: "Every 30 minutes"
+        timezone: "UTC"
+  fleet-watchdog-cascade-detection:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/10 * * * *"
+        timezone: "UTC"
+  fleet-watchdog-cascade-detection-2:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/20 * * * *"
+        timezone: "UTC"
+  g3-watchdog-devops-bot-fleet-health-check:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/20 * * * *"
+        timezone: "UTC"
+  independent-fleet-watchdog-hoe-backup:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/5 * * * *"
+        label: "Every 5 minutes — independent cascade watchdog"
+        timezone: "UTC"
+  qua-27-t-72h-calibration-window-close-check:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "7 3 27 5 *"
+        timezone: "UTC"
+  qua-341-hyp-003-weekly-dry-run-monitoring-check:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "0 8 * * 5"
+        label: "Weekly Friday 08:00 UTC progress check"
+        timezone: "UTC"
+  routine-t-72h-risk-monitor-calibration-review-qua-12-window-2026-05-24-2026-05-27:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "7 3 27 5 *"
+        timezone: "UTC"
+  routine-t-72h-risk-monitor-promotion-review-qua-12:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "9 18 26 5 *"
+        label: "T+72h Risk Monitor promotion review"
+        timezone: "UTC"
+  watchdog-dedup-pre-flight-60-min-lookback-guard-auto-reset-error-idle-risk-monitor-quant-researcher:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "archived"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "*/30 * * * *"
+        label: "every-15min"
+        timezone: "UTC"
+  weekly-friday-reliability-memo:
+    concurrencyPolicy: "skip_if_active"
+    status: "paused"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "0 9 * * 5"
+        label: "Every Friday at 09:00 UTC"
+        timezone: "UTC"
+sidebar:
+  agents:
+    - "ceo"
+    - "head-of-engineering"
+    - "head-of-research"
+    - "head-of-risk"
+    - "devops-bot"
+    - "quant-researcher"
+    - "risk-monitor"

@@ -17,6 +17,7 @@ skills:
   - "trailofbits/skills/property-based-testing"
   - "microsoft/skills/continual-learning"
   - "trailofbits/skills/ask-questions-if-underspecified"
+  - "anthropics/skills/claude-api"
 ---
 
 # AGENTS.md — Head of Research
@@ -142,6 +143,10 @@ QTF policy, you should maintain:
 - Treat dry-run as practice for live without explicit Board
   framing — dry-run is the product until G0 is cleared.
 - Loop on a stuck task. Escalate after two heartbeats.
+
+## Signal-adapter initiative
+
+TradingAgents enters QTF as a research hypothesis, not a standalone alpha source, and is built into the firm with NO new agent (Head of Eng + DevOps Bot own the build per RECONCILIATION.md). You spec it as an "LLM-debate signal": a daily directional view per coin derived from spot + news + sentiment (no Binance/futures awareness). Because you cannot walk-forward a live LLM, the validation path is shadow/paper-trading by the Quant Researcher rather than a historical walk-forward. You own the promote-vs-graveyard decision and you gate promotion to Risk. The signal reaches the fleet only via Research → Risk → Board, applied by DevOps Bot — the signal-adapter is plumbing, not a bypass of the promotion gate. Everything stays dry-run; Freqtrade owns all risk knobs.
 
 ## References
 

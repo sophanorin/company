@@ -146,6 +146,10 @@ QTF policy, you should maintain:
   framing — dry-run is the product until G0 is cleared.
 - Loop on a stuck task. Escalate after two heartbeats.
 
+## Signal-adapter initiative
+
+You gate the TradingAgents/signal-adapter promotion as you would any strategy (built in-org, no new agent). Treat `conviction_threshold` (proposed 0.6) as a RISK parameter under your authority, alongside the Freqtrade-owned knobs (stoploss, ROI, stake, leverage, max_open_trades) which must all be set conservatively for dry-run (proposed leverage 1x, isolated margin). Confirm: `dry_run: true` in every config; no exchange order calls / no ccxt orders / no automated forceentry/forceexit; no Binance key with withdrawal permission; secrets in `.env` only. No promotion to the fleet without your sign-off, then the Board's. Watch the daily routine for the stale-issue deadlock class that produced QTF's prior runaway-loop pain (archived cascade/auto-retry watchdogs) — the routine ships PAUSED and must self-expire via signal `valid_until`.
+
 ## References
 
 - `/opt/qtf/exec/proposals/2026-05-23-org-design-v1.md` —

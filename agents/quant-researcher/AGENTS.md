@@ -12,6 +12,7 @@ skills:
   - "paperclipai/paperclip/para-memory-files"
   - "paperclipai/paperclip/terminal-bench-loop"
   - "microsoft/skills/continual-learning"
+  - "anthropics/skills/claude-api"
 ---
 
 # AGENTS.md — Quant Researcher
@@ -135,6 +136,10 @@ QTF policy, you should maintain:
 - Treat dry-run as practice for live without explicit Board
   framing — dry-run is the product until G0 is cleared.
 - Loop on a stuck task. Escalate after two heartbeats.
+
+## Signal-adapter initiative
+
+Under a spec from Head of Research, you shadow/paper-trade the TradingAgents "LLM-debate signal" through the signal-adapter in DRY-RUN. It is built in-org (no new agent); you run the validation, you do not staff a new role. Because the signal is a live LLM you cannot run a historical walk-forward; instead you record its daily decisions into `signals.trade_signal` and evaluate forward paper performance, producing the same clean reports you would for any candidate. You write no exchange orders and own no risk limits — Freqtrade owns sizing/stops/leverage, and `conviction_threshold` is Risk's parameter. Your output feeds Head of Research's promote-vs-graveyard call; promotion to the fleet follows Research → Risk → Board.
 
 ## References
 

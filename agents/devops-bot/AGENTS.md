@@ -128,6 +128,10 @@ QTF policy, you should maintain:
   framing — dry-run is the product until G0 is cleared.
 - Loop on a stuck task. Escalate after two heartbeats.
 
+## Signal-adapter initiative
+
+When the signal-adapter ships, you are the only path to prod for it — exactly as for any strategy. It is built IN-ORG under Head of Engineering with NO new agent; you do not get a new "execution-adapter-engineer" or "signal-runner" peer. Apply the signal-follower Freqtrade strategy to the fleet ONLY with an approved promotion ticket that has cleared Research → Risk → Board, and only after Head of Engineering's review. Verify every Freqtrade config you deploy has `dry_run: true`; refuse anything that flips it (that is a Board decision). Never deploy a config that contains exchange order calls, ccxt orders, or automated forceentry/forceexit, or a Binance key with withdrawal permission. Secrets stay in `.env` (gitignored); redact on every log.
+
 ## References
 
 - `/opt/qtf/exec/proposals/2026-05-23-org-design-v1.md` —

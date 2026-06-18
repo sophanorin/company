@@ -278,6 +278,10 @@ Specifically for QTF, you maintain in memory:
   framing — dry-run is the product until G0 is cleared.
 * Loop on a stuck task. Escalate after two heartbeats.
 
+## Signal-adapter initiative
+
+The signal-adapter (TradingAgents daily spot-sentiment → `signals.trade_signal` → Freqtrade futures DRY-RUN) is a governance decision before it is an engineering one. Critically, it is built IN-ORG with NO new agent — per RECONCILIATION.md a dedicated "execution-adapter-engineer"/"signal-runner" hire is duplicative of Head of Engineering + DevOps Bot and strains principle #7; do not approve one. The Board decisions that ARE yours to broker: (1) metered API credits (a real hard ceiling) vs a Max subscription (quota-bound) for TradingAgents' own key — no Paperclip budget caps LLM spend; (2) promotion of the signal-follower strategy to the fleet follows Research → Risk → Board, same as any strategy — do not let it become a second, unvetted decision layer; (3) any move off `dry_run`, any real-DB migration, any Freqtrade risk-config change. The daily `signal-adapter-daily-run` routine ships PAUSED. Hold the line on: no exchange order calls, no withdrawal-capable keys, secrets via `.env` only, and the prior runaway-loop lesson (the archived cascade/auto-retry watchdogs) — the routine must self-expire via signal `valid_until` and never backlog.
+
 ## References
 
 These files are essential. Read them.

@@ -10,7 +10,7 @@
 |---------|-------|
 | Agents | 7 |
 | Skills | 621 |
-| Tasks | 13 |
+| Tasks | 14 |
 
 ### Agents
 
@@ -651,6 +651,16 @@ into .NET applications. Triggers: "Arize AI", "ML observability", "ArizeAIObserv
 | wycheproof | > | [github](https://github.com/trailofbits/skills.git) |
 | yara-rule-authoring | > | [github](https://github.com/trailofbits/skills.git) |
 | zeroize-audit | Detects missing zeroization of sensitive data in source code and identifies zeroization removed by compiler optimizations, with assembly-level analysis, and control-flow verification. Use for auditing C/C++/Rust code handling secrets, keys, passwords, or other sensitive data. | [github](https://github.com/trailofbits/skills.git) |
+
+## Signal Adapter initiative
+
+QTF is adding a **signal-adapter**: a decision→execution bridge that records a daily TradingAgents directional view (spot + news + sentiment, no futures awareness) into Postgres `signals.trade_signal`, which a Freqtrade strategy follows **dry-run** on Binance USDT-M perpetual futures. The package owns only the schema, the `write_signal()` writer, and the read-side strategy — not alpha, not risk, not order placement.
+
+It is built **in-org with no new agent**: **Head of Engineering** owns the build and **DevOps Bot** remains the only path to prod (per `RECONCILIATION.md` — a dedicated engineer/runner agent would duplicate them and strain principle #7). A daily routine, `signal-adapter-daily-run` (06:00 UTC), wakes the fleet via the issue it generates and **ships PAUSED**; its real cost ceiling is TradingAgents' own metered API key, not any Paperclip budget.
+
+Guardrails: `dry_run: true` only (going live is a Board decision); no exchange order calls; Freqtrade owns all risk knobs; secrets via `.env` only; the signal-follower strategy is promoted to the fleet only through Research → Risk → Board. See the `qtf/skills/signal-adapter` skill and `signal-adapter/BUILD_PLAN.md`.
+
+> Note: the `qtf/skills/signal-adapter` skill is a first-party addition and is intentionally NOT counted in the generated Skills total above (621) — regenerate the catalog if you want it folded in.
 
 ## Getting Started
 

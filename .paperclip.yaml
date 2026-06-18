@@ -258,6 +258,16 @@ routines:
         cronExpression: "0 9 * * 5"
         label: "Every Friday at 09:00 UTC"
         timezone: "UTC"
+  signal-adapter-daily-run:
+    concurrencyPolicy: "skip_if_active"
+    priority: "high"
+    status: "paused"
+    triggers:
+      -
+        kind: "schedule"
+        cronExpression: "0 6 * * *"
+        label: "Daily 06:00 UTC — TradingAgents run -> write_signal (Head of Eng owns; ships PAUSED until M2)"
+        timezone: "UTC"
 sidebar:
   agents:
     - "ceo"

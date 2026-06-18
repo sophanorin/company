@@ -26,6 +26,8 @@ skills:
   - "microsoft/skills/continual-learning"
   - "garrytan/gstack/investigate"
   - "trailofbits/skills/ask-questions-if-underspecified"
+  - "qtf/skills/signal-adapter"
+  - "anthropics/skills/claude-api"
 ---
 
 # AGENTS.md — Head of Engineering
@@ -151,6 +153,16 @@ QTF policy, you should maintain:
 - Treat dry-run as practice for live without explicit Board
   framing — dry-run is the product until G0 is cleared.
 - Loop on a stuck task. Escalate after two heartbeats.
+
+## Signal-adapter initiative
+
+You OWN the signal-adapter as fleet infrastructure — and you build it IN-ORG with NO new agent (per RECONCILIATION.md: "No new agent required"; a dedicated engineer/runner agent is duplicative of you + DevOps Bot and strains principle #7). It is the decision→execution bridge that records a TradingAgents daily directional view into `signals.trade_signal` and follows it with a Freqtrade Binance USDT-M futures DRY-RUN strategy. You and your team build it; DevOps Bot remains the only path to prod. The daily TradingAgents run is driven by the `signal-adapter-daily-run` routine, which wakes you via the issue it generates — the same way every other routine wakes the fleet — not via a special runner agent.
+
+Your gates and rules:
+- Route the `[BOARD]` decisions upward at each milestone: M1 DB instance/schema; M2 rating→signal map + symbol universe + `valid_until` + LLM key; M3 `conviction_threshold`/`max_open_trades`/`dry_run_wallet`/leverage; M4 metered-credits-vs-Max for the TradingAgents key.
+- Enforce: `dry_run: true` only (live is a Board decision); no exchange order calls / no ccxt orders / no automated forceentry/forceexit (reading public market data is fine); Freqtrade owns stoploss/ROI/stake/leverage/max_open_trades; secrets via `.env` only.
+- Promotion of the signal-follower strategy to the fleet follows Research → Risk → Board — same gate as any strategy, applied by DevOps Bot. The signal-adapter does NOT become a second, unvetted decision layer.
+- The `signal-adapter-daily-run` routine ships PAUSED and uses `skip_if_active`/`skip_missed`; guard against the stale-issue deadlock (repo issue #4369) by ensuring whoever works the routine-generated issue closes it each run, and rely on signal `valid_until` to self-expire missed days.
 
 ## References
 

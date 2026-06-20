@@ -1,6 +1,8 @@
 # Handoff ↔ QTF Reconciliation
 
-**Date:** 2026-06-18 · **From:** Engineering/ops (Claude Code, local builder) · **To:** Board (Rn) · **Status:** decision needed
+**Date:** 2026-06-18 · **From:** Engineering/ops (Claude Code, local builder) · **To:** Board (Rn) · **Status:** resolved (Board accepted 2026-06-20)
+
+> **Board decision 2026-06-20 ([TRA-9](/TRA/issues/TRA-9), [TRA-13](/TRA/issues/TRA-13)):** The proposed "Execution Adapter Engineer" hire was rejected. The signal-adapter is owned in-org: Head of Engineering builds the adapter; DevOps Bot is the only path to prod, after Head of Engineering reviews the diff. No new agent is hired for this work.
 
 ## TL;DR
 
@@ -8,7 +10,7 @@ The "TradingAgents → Freqtrade" handoff and the live Quantum Trading Firm shar
 **same safety and governance DNA** (dry-run floor, Freqtrade owns risk, gated promotion,
 no exchange calls) but propose **different sources of alpha**. The handoff's whole
 decision layer — OpenBB, TradingAgents, the `signals.trade_signal` schema, the
-"execution adapter," and an "Execution Adapter Engineer" hire — has **zero footprint**
+"execution adapter," and a proposed "Execution Adapter Engineer" hire (hire **rejected by Board 2026-06-20 — see [TRA-9](/TRA/issues/TRA-9)**) — has **zero footprint**
 in the company package on disk. The live firm generates alpha **in-house** (Head of
 Research specs hypotheses → Quant backtests → Risk gates → DevOps deploys Freqtrade
 strategies that carry their own entry logic).
@@ -29,7 +31,7 @@ existing org**, not as parallel infrastructure. Three decisions for you at the b
 | Signal path | Internal to each strategy; nothing external ingested | OpenBB → TradingAgents → Postgres `signals` → adapter → Freqtrade |
 | Desk / cadence | `freqtrade-swing-dryrun.service` (swing) | `scalp.rn4i.com` (scalp); daily TradingAgents run |
 | What "adapter" means | Fleet monitor/aggregator on `127.0.0.1:9100` (P&L, health) — Head of Eng's G3 uptime KPI | Signal translator (DB row → Freqtrade input) — net-new |
-| Engineering owner | Head of Engineering + DevOps Bot (DevOps = only path to prod) | New "Execution Adapter Engineer" agent (you) |
+| Engineering owner | Head of Engineering + DevOps Bot (DevOps = only path to prod) | Owned in-org. Head of Engineering builds the adapter; DevOps Bot is the only path to prod, after Head of Engineering reviews the diff. No new agent is hired for this work. _(Execution Adapter Engineer hire rejected by Board 2026-06-20 — see [TRA-9](/TRA/issues/TRA-9))_ |
 | Governance | Research → Risk → Board promotion gate, enforced | Unspecified; routine would write signals directly |
 
 ## Where they agree (keep as-is)
@@ -45,7 +47,7 @@ existing org**, not as parallel infrastructure. Three decisions for you at the b
 1. **Source of alpha / "the brain."** TradingAgents-as-brain vs. Head-of-Research-owns-the-pipeline. A live LLM signal source can't be walk-forward validated the way the firm's principle #4 ("Backtests lie. Walk-forward is required before any promotion") demands. You'd validate it by **shadow/paper-trading**, not backtest.
 2. **"Adapter" name collision.** The live `:9100` adapter is a *monitoring* service whose uptime is Head of Eng's headline KPI. The handoff's "execution adapter" is a *signal translator*. Same word, unrelated components — rename one before either is discussed in tickets.
 3. **scalp vs swing.** Handoff targets `scalp.rn4i.com` (intraday). Live desk is `swing-dryrun` (multi-day). TradingAgents' daily cadence fits swing, not scalp. Is this a second desk, or naming drift?
-4. **New hire vs existing staff.** The handoff's "Execution Adapter Engineer (this is you)" duplicates Head of Engineering + DevOps Bot, and a new agent editing fleet infra would strain principle #7 ("DevOps Bot is the only path from research to production"). The adapter, if built, should be **owned in-org**, not by a new agent.
+4. **New hire vs existing staff — resolved.** The handoff's "Execution Adapter Engineer (this is you)" hire was **rejected by Board 2026-06-20 (see [TRA-9](/TRA/issues/TRA-9))**: it duplicated Head of Engineering + DevOps Bot, and a new agent editing fleet infra would strain principle #7 ("DevOps Bot is the only path from research to production"). Owned in-org: Head of Engineering builds the adapter; DevOps Bot is the only path to prod, after Head of Engineering reviews the diff. No new agent is hired for this work.
 5. **Promotion gate.** A signal-follower strategy is *still a strategy*. Deploying it = "strategy promotion → fleet" + "new trader added to fleet," both **Board-approved** in the decision matrix. The handoff's "routine writes signals, Freqtrade acts" quietly skips Research → Risk → Board.
 6. **Budget ceiling.** The handoff already flags this: `claude_local`/Max-subscription adapters show **$0 spend**, so a dollar budget won't trip. Every live QTF agent is `claude_local`. For a true hard cap on a TradingAgents routine, run it on **metered API credits**. (The firm has clearly felt runaway-loop pain already — note the graveyard of cascade-detection / auto-retry watchdog routines.)
 
